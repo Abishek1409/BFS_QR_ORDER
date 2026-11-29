@@ -5,7 +5,7 @@
 <meta name="robots" content="noindex, nofollow, noarchive">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>Best Fruits Stall — Order</title>
+<title>Best Fruits Stall — Table Orders</title>
 <link rel="icon" type="image/jpeg" href="/34908.jpg">
 <style>
   :root {
@@ -620,148 +620,6 @@
   }
 
   /* Overlay */
-  .pending-orders-panel {
-    position: sticky;
-    top: 78px;
-    z-index: 8;
-    max-width: 1240px;
-    margin: 16px auto 0;
-    padding: 0 24px;
-  }
-
-  .pending-orders-list {
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-    background: rgba(18, 23, 34, 0.78);
-    border: 1px solid var(--color-border);
-    border-radius: var(--radius-md);
-    box-shadow: var(--shadow-sm);
-    padding: 8px 10px;
-    backdrop-filter: blur(8px);
-  }
-
-  .pending-order-item {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 10px;
-    min-height: 38px;
-    padding: 8px 10px;
-    border-radius: 10px;
-    background: rgba(255, 255, 255, 0.02);
-    border: 1px solid rgba(255, 255, 255, 0.04);
-    color: var(--color-text-secondary);
-    font-size: 13px;
-    line-height: 1.35;
-  }
-
-  .pending-order-item.confirmed {
-    border-color: rgba(22, 163, 74, 0.4);
-    background: rgba(22, 163, 74, 0.08);
-    color: var(--color-text);
-  }
-
-  .pending-order-copy {
-    flex: 1;
-    min-width: 0;
-  }
-
-  .pending-order-copy strong {
-    color: var(--color-text);
-    font-weight: 700;
-  }
-
-  .pending-order-dismiss {
-    width: 24px;
-    height: 24px;
-    border: 0;
-    border-radius: 50%;
-    background: rgba(255, 255, 255, 0.04);
-    color: var(--color-text-secondary);
-    font-size: 18px;
-    line-height: 1;
-    cursor: pointer;
-    flex-shrink: 0;
-  }
-
-  .pending-order-item.confirmed .pending-order-dismiss {
-    color: var(--color-text);
-  }
-
-  .pending-empty {
-    display: none;
-  }
-
-  .pending-orders-panel {
-    position: sticky;
-    top: 78px;
-    z-index: 8;
-    max-width: 1240px;
-    margin: 16px auto 0;
-    padding: 0 24px;
-  }
-
-  .pending-orders-list {
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-    background: rgba(18, 23, 34, 0.78);
-    border: 1px solid var(--color-border);
-    border-radius: var(--radius-md);
-    box-shadow: var(--shadow-sm);
-    padding: 8px 10px;
-    backdrop-filter: blur(8px);
-  }
-
-  .pending-order-item {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 10px;
-    min-height: 38px;
-    padding: 8px 10px;
-    border-radius: 10px;
-    background: rgba(255, 255, 255, 0.02);
-    border: 1px solid rgba(255, 255, 255, 0.04);
-    color: var(--color-text-secondary);
-    font-size: 13px;
-    line-height: 1.35;
-  }
-
-  .pending-order-item.confirmed {
-    border-color: rgba(22, 163, 74, 0.4);
-    background: rgba(22, 163, 74, 0.08);
-    color: var(--color-text);
-  }
-
-  .pending-order-copy {
-    flex: 1;
-    min-width: 0;
-  }
-
-  .pending-order-copy strong {
-    color: var(--color-text);
-    font-weight: 700;
-  }
-
-  .pending-order-dismiss {
-    width: 24px;
-    height: 24px;
-    border: 0;
-    border-radius: 50%;
-    background: rgba(255, 255, 255, 0.04);
-    color: var(--color-text-secondary);
-    font-size: 18px;
-    line-height: 1;
-    cursor: pointer;
-    flex-shrink: 0;
-  }
-
-  .pending-order-item.confirmed .pending-order-dismiss {
-    color: var(--color-text);
-  }
-
   .overlay {
      position: fixed;
      inset: 0;
@@ -1443,6 +1301,129 @@
   .shop-gate-body { font-size: 15px; line-height: 1.5; color: var(--color-text-secondary); max-width: 340px; }
   .shop-gate .btn { max-width: 240px; }
 
+  /* ---------- Tables screen: the waiter's home. One card per table. ---------- */
+  html.tables-open, html.tables-open body { overflow: hidden; }
+  .tables-screen {
+    position: fixed;
+    inset: 0;
+    z-index: 120; /* above the cart drawer and sheets; below toast, confirm screen and shop gate */
+    overflow-y: auto;
+    background:
+      radial-gradient(circle at top, rgba(217, 164, 65, 0.12), transparent 40%),
+      var(--color-bg);
+    padding: 20px clamp(16px, 4vw, 48px) calc(32px + env(safe-area-inset-bottom));
+  }
+  .tables-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    max-width: 1100px;
+    margin: 0 auto 28px;
+  }
+  .tables-head { max-width: 1100px; margin: 0 auto 20px; }
+  .tables-title {
+    font-family: "Bebas Neue", Impact, "Arial Narrow Bold", sans-serif;
+    font-weight: 400;
+    font-size: clamp(48px, 9vw, 88px);
+    line-height: 0.9;
+    letter-spacing: 0.01em;
+    text-transform: uppercase;
+  }
+  .tables-summary {
+    margin-top: 10px;
+    color: var(--color-text-secondary);
+    font-size: 15px;
+  }
+  .tables-summary strong { color: var(--color-text); }
+  .tables-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+    gap: 14px;
+    max-width: 1100px;
+    margin: 0 auto;
+  }
+  .table-cell { display: flex; flex-direction: column; gap: 6px; }
+  .table-card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 4px;
+    min-height: 168px;
+    padding: 16px;
+    border-radius: var(--radius-lg);
+    border: 1px solid var(--color-border);
+    background: var(--color-surface);
+    color: var(--color-text);
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+    transition: transform 0.15s ease, border-color 0.15s ease;
+  }
+  .table-card:active { transform: scale(0.97); }
+  .table-card:focus-visible { outline: 2px solid var(--color-gold); outline-offset: 3px; }
+  .table-card-label {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--color-text-secondary);
+  }
+  .table-card-num {
+    font-family: "Bebas Neue", Impact, "Arial Narrow Bold", sans-serif;
+    font-size: 64px;
+    line-height: 0.9;
+  }
+  .table-card-status {
+    margin-top: auto;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 14px;
+    font-weight: 700;
+  }
+  .table-card-status::before {
+    content: '';
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: currentColor;
+    flex-shrink: 0;
+  }
+  .table-card-meta { font-size: 12px; color: var(--color-text-secondary); }
+  .table-card.is-free .table-card-status { color: var(--color-text-secondary); }
+  .table-card.is-free .table-card-num { color: var(--color-text-secondary); }
+  .table-card.is-draft { border-style: dashed; border-color: var(--color-gold-soft); }
+  .table-card.is-draft .table-card-status { color: var(--color-gold-soft); }
+  .table-card.is-waiting { border-color: var(--color-accent); background: rgba(201, 111, 74, 0.1); }
+  .table-card.is-waiting .table-card-status { color: var(--color-accent-soft); }
+  .table-card.is-waiting .table-card-status::before { animation: tablePulse 1.2s ease-in-out infinite; }
+  .table-card.is-billed { border-color: var(--color-gold); background: rgba(217, 164, 65, 0.12); }
+  .table-card.is-billed .table-card-status { color: var(--color-gold-soft); font-size: 20px; }
+  @keyframes tablePulse { 50% { opacity: 0.25; } }
+  @media (prefers-reduced-motion: reduce) {
+    .table-card.is-waiting .table-card-status::before { animation: none; }
+  }
+  .table-clear {
+    min-height: 40px;
+    border-radius: 999px;
+    border: 1px solid var(--color-border);
+    background: transparent;
+    color: var(--color-text-secondary);
+    font: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .table-clear:hover { color: var(--color-text); border-color: var(--color-gold); }
+
+  /* Header button that returns to the tables screen. */
+  button.table-badge { font: inherit; font-size: 13px; font-weight: 700; cursor: pointer; min-height: 40px; }
+
+  .confirm-actions { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; width: 100%; max-width: 420px; }
+  .confirm-actions .btn { flex: 1 1 180px; max-width: none; }
+
   .hidden { display: none !important; }
 
   @media (max-width: 900px) {
@@ -1509,9 +1490,9 @@
 <header class="page-header">
   <div class="brand">
     <img class="brand-logo" src="/34908.jpg" alt="Best Fruits Stall logo">
-    <span>Best Fruits Stall<span class="brand-sub">Scan. Order. Sip.</span></span>
+    <span>Best Fruits Stall<span class="brand-sub">Table orders</span></span>
   </div>
-  <div class="table-badge" id="tableBadge">Table —</div>
+  <button class="table-badge" id="tableBadge" type="button" aria-label="Back to all tables">← Tables</button>
 </header>
 
 <section class="hero" aria-labelledby="heroTitle">
@@ -1581,7 +1562,21 @@
 
 <div class="overlay" id="overlay"></div>
 <div class="toast" id="toast" role="status"></div>
-<div class="pending-orders-panel hidden" id="pendingOrdersPanel" aria-live="polite"></div>
+
+<!-- Tables screen: the waiter's home. Pick a table to take or add to its order. -->
+<section class="tables-screen" id="tablesScreen" aria-labelledby="tablesTitle">
+  <div class="tables-bar">
+    <div class="brand">
+      <img class="brand-logo" src="/34908.jpg" alt="Best Fruits Stall logo">
+      <span>Best Fruits Stall<span class="brand-sub">Table orders</span></span>
+    </div>
+  </div>
+  <div class="tables-head">
+    <h1 class="tables-title" id="tablesTitle">Tables</h1>
+    <p class="tables-summary" id="tablesSummary" aria-live="polite">Tap a table to take its order.</p>
+  </div>
+  <div class="tables-grid" id="tablesGrid"></div>
+</section>
 
 <!-- Item detail sheet -->
 <!-- Item detail sheet with React Bits Stepper -->
@@ -1682,16 +1677,19 @@
     </svg>
   </div>
   <div class="confirm-title" id="confirmTitle">Order placed!</div>
-  <div class="confirm-body" id="confirmBody">Table — your order is with the kitchen.<br>You can close this tab now.</div>
+  <div class="confirm-body" id="confirmBody">Order sent to the counter.</div>
   <div class="confirm-items hidden" id="confirmItems"></div>
-  <button class="btn btn-primary confirm-action" id="orderMore">Order More</button>
+  <div class="confirm-actions">
+    <button class="btn btn-primary" id="backToTables" type="button">Back to tables</button>
+    <button class="btn btn-secondary" id="orderMore" type="button">Add more items</button>
+  </div>
 </div>
 
 <!-- Shop-only gate (see SHOP_LOCATION in the script) -->
 <div class="shop-gate hidden" id="shopGate" role="alertdialog" aria-live="polite">
   <div class="confirm-loading" id="shopGateSpinner" aria-hidden="true"></div>
   <div class="shop-gate-title" id="shopGateTitle">Checking your location…</div>
-  <div class="shop-gate-body" id="shopGateBody">This menu works only inside Best Fruits Stall. Please allow location access when asked.</div>
+  <div class="shop-gate-body" id="shopGateBody">Orders can only be sent from inside Best Fruits Stall. Please allow location access when asked.</div>
   <button class="btn btn-primary hidden" id="shopGateRetry" type="button">Try again</button>
 </div>
 
@@ -1724,7 +1722,9 @@
   // Resolves once the saved sign-in (if any) has been restored.
   const authReady = new Promise(resolve => { const off = auth.onAuthStateChanged(u => { off(); resolve(u); }); });
 
-  const table = new URLSearchParams(window.location.search).get('table') || 'Walk-in';
+  // Tables the waiter takes orders for. Edit this list to match the floor.
+  const TABLES = ['1', '2', '3', '4', '5', '6', '7', '8'];
+  let currentTable = null; // null while the tables screen is showing
   const tableBadge = document.getElementById('tableBadge');
   const menuContainer = document.getElementById('menuContainer');
   const categoryTabs = document.getElementById('categoryTabs');
@@ -1745,8 +1745,11 @@
   const orderMore = document.getElementById('orderMore');
   const addToCart = document.getElementById('addToCart');
   const toast = document.getElementById('toast');
-  const pendingOrdersPanel = document.getElementById('pendingOrdersPanel');
-  const PENDING_ORDERS_STORAGE_KEY = 'bfs_pending_orders';
+  const tablesScreen = document.getElementById('tablesScreen');
+  const tablesGrid = document.getElementById('tablesGrid');
+  const tablesSummary = document.getElementById('tablesSummary');
+  // One open order per table, kept on this device until the counter marks it paid.
+  const PENDING_ORDERS_STORAGE_KEY = 'bfs_table_orders';
 
   // QR menu id -> billing (BFSCP menu-data.js) id, used by the admin In/Out of stock toggle.
   const STOCK_ID = { qb1:47,qb2:48,qb3:49,qb7:50,qb4:51,qb5:52,qb6:53,qb8:54,fr1:55,fr2:56,fr3:57,fr4:58,fr5:59,
@@ -1911,19 +1914,19 @@
   let note = '';
   let isJuiceCategory = false;
   let searchQuery = '';
-  let activeOrderId = null;
+  let confirmOrderId = null; // order shown on the confirmation screen
   let pendingOrders = [];
   let pendingOrderListeners = {};
-
-  tableBadge.textContent = table ? 'Table ' + table : 'Table —';
+  let paymentListeners = {};
+  const drafts = {}; // table -> items added but not sent yet
 
   function persistPendingOrders() {
     try {
-      sessionStorage.setItem(PENDING_ORDERS_STORAGE_KEY, JSON.stringify(pendingOrders));
+      localStorage.setItem(PENDING_ORDERS_STORAGE_KEY, JSON.stringify(pendingOrders));
     } catch (err) {
-      console.warn('Could not persist pending orders:', err);
+      console.warn('Could not persist table orders:', err);
     }
-    renderPendingOrdersPanel();
+    renderTables();
   }
 
   // BEGIN bill-number-helpers (extracted by tests/bill-number.test.js)
@@ -1948,7 +1951,6 @@
   // END bill-number-helpers
 
   const BILL_ERROR_MESSAGE = 'Ask the counter for your bill number';
-  const ACTIVE_ORDER_STORAGE_KEY = 'bfs_active_order';
 
   function sanitizeItems(items) {
     if (!Array.isArray(items)) return [];
@@ -1957,17 +1959,13 @@
       .map(l => ({ name: l.name, price: Number(l.price), qty: Math.max(1, parseInt(l.qty, 10) || 1) }));
   }
 
-  // The order "Order More" adds to; remembered for this tab so a refresh keeps the ordered items.
-  function setActiveOrderId(id) {
-    activeOrderId = id || null;
-    try {
-      if (activeOrderId) sessionStorage.setItem(ACTIVE_ORDER_STORAGE_KEY, activeOrderId);
-      else sessionStorage.removeItem(ACTIVE_ORDER_STORAGE_KEY);
-    } catch (err) { /* storage unavailable: keep it in memory only */ }
+  function orderForTable(t) {
+    return pendingOrders.find(o => o.table === t) || null;
   }
 
+  // The open order of the table being served; new items are added to it.
   function getActiveOrder() {
-    return activeOrderId ? pendingOrders.find(o => o.id === activeOrderId) || null : null;
+    return currentTable ? orderForTable(currentTable) : null;
   }
 
   function orderedItems() {
@@ -1975,14 +1973,14 @@
     return order && Array.isArray(order.items) ? order.items : [];
   }
 
-  function renderConfirmItems() {
+  function renderConfirmItems(order) {
     const box = document.getElementById('confirmItems');
-    const items = orderedItems();
+    const items = order && Array.isArray(order.items) ? order.items : [];
     box.classList.toggle('hidden', items.length === 0);
     if (!items.length) { box.innerHTML = ''; return; }
     const total = items.reduce((s, l) => s + l.price * l.qty, 0);
     box.innerHTML = `
-      <div class="confirm-items-title">Your order</div>
+      <div class="confirm-items-title">Table ${escapeHtml(order.table)} order</div>
       <div class="confirm-items-list">
         ${items.map(l => `<div class="confirm-item-row"><span>${l.qty} × ${escapeHtml(l.name)}</span><span>${formatPrice(l.price * l.qty)}</span></div>`).join('')}
       </div>
@@ -1991,13 +1989,19 @@
 
   function loadPendingOrders() {
     try {
-      const raw = sessionStorage.getItem(PENDING_ORDERS_STORAGE_KEY);
+      const raw = localStorage.getItem(PENDING_ORDERS_STORAGE_KEY);
       if (!raw) return [];
       const saved = JSON.parse(raw);
       if (!Array.isArray(saved)) return [];
-      return saved.filter(order => order && order.id && order.table).map(order => ({
+      const seenTables = new Set();
+      return saved.filter(order => {
+        // One order per table: keep the first valid entry for each table.
+        if (!order || !order.id || !order.table || seenTables.has(String(order.table))) return false;
+        seenTables.add(String(order.table));
+        return true;
+      }).map(order => ({
         id: String(order.id),
-        table: String(order.table || 'Walk-in'),
+        table: String(order.table),
         placedAt: Number(order.placedAt) || Date.now(),
         billNo: extractBillNumber({ billNo: order.billNo }),
         billDate: typeof order.billDate === 'string' ? order.billDate : null,
@@ -2005,7 +2009,7 @@
         ...(order.billError === true ? { billError: true } : {})
       }));
     } catch (err) {
-      console.warn('Could not load pending orders from sessionStorage:', err);
+      console.warn('Could not load table orders:', err);
       return [];
     }
   }
@@ -2017,58 +2021,143 @@
     return diffMinutes + ' min ago';
   }
 
-  function renderPendingOrdersPanel() {
-    if (!pendingOrdersPanel) return;
-
-    pendingOrdersPanel.innerHTML = '';
-    pendingOrdersPanel.classList.toggle('hidden', pendingOrders.length === 0);
-
-    if (!pendingOrders.length) return;
-
-    const list = document.createElement('div');
-    list.className = 'pending-orders-list';
-
-    pendingOrders
-      .slice()
-      .sort((a, b) => Number(a.placedAt) - Number(b.placedAt))
-      .forEach((order) => {
-        const item = document.createElement('div');
-        const hasBillNo = order.billNo !== null && typeof order.billNo !== 'undefined';
-        item.className = 'pending-order-item ' + (hasBillNo ? 'confirmed' : 'waiting');
-        // Bill numbers can be strings from the Billing_Site, so escape before using innerHTML.
-        const statusText = hasBillNo
-          ? 'Bill No: #' + escapeHtml(formatBillNumber(order.billNo))
-          : order.billError
-            ? BILL_ERROR_MESSAGE
-            : 'Waiting for bill number...';
-
-        item.innerHTML = `
-          <div class="pending-order-copy"><strong>Order placed ${getRelativeTimeLabel(order.placedAt)}</strong> — ${statusText}</div>
-          <button class="pending-order-dismiss" type="button" aria-label="Dismiss order status">×</button>
-        `;
-
-        const dismissBtn = item.querySelector('.pending-order-dismiss');
-        dismissBtn.addEventListener('click', (event) => {
-          event.stopPropagation();
-          removePendingOrder(order.id);
-        });
-
-        list.appendChild(item);
-      });
-
-    pendingOrdersPanel.appendChild(list);
+  function orderTotal(order) {
+    return (order.items || []).reduce((sum, l) => sum + l.price * l.qty, 0);
   }
 
-  function removePendingOrder(orderId) {
-    detachBillListeners(orderId);
+  function itemCount(items) {
+    return (items || []).reduce((sum, l) => sum + l.qty, 0);
+  }
 
-    pendingOrders = pendingOrders.filter(order => order.id !== orderId);
-    // A dismissed order can no longer take additions; the next order starts fresh.
-    if (activeOrderId === orderId) {
-      setActiveOrderId(null);
-      updateCartBar();
-    }
+  function renderTables() {
+    if (!tablesGrid) return;
+    tablesGrid.innerHTML = '';
+    let busy = 0;
+    TABLES.forEach(t => {
+      const order = orderForTable(t);
+      const draft = drafts[t] || [];
+      const hasBill = Boolean(order) && order.billNo !== null && typeof order.billNo !== 'undefined';
+      let state = 'free', status = 'Free', meta = 'Tap to take order';
+      if (order) {
+        busy++;
+        const count = itemCount(order.items);
+        meta = count + (count === 1 ? ' item' : ' items') + ' · ' + formatPrice(orderTotal(order)) +
+          ' · ' + getRelativeTimeLabel(order.placedAt);
+        if (hasBill) {
+          state = 'billed';
+          status = 'Bill #' + formatBillNumber(order.billNo);
+        } else {
+          state = 'waiting';
+          status = order.billError ? 'Ask the counter' : 'Waiting for bill';
+        }
+        if (draft.length) meta += ' · ' + itemCount(draft) + ' not sent';
+      } else if (draft.length) {
+        state = 'draft';
+        status = 'Not sent yet';
+        meta = itemCount(draft) + (itemCount(draft) === 1 ? ' item' : ' items') + ' in cart';
+      }
+
+      const cell = document.createElement('div');
+      cell.className = 'table-cell';
+      const card = document.createElement('button');
+      card.type = 'button';
+      card.className = 'table-card is-' + state;
+      card.setAttribute('aria-label', 'Table ' + t + ': ' + status);
+      // Bill numbers can be strings from the billing app, so escape before using innerHTML.
+      card.innerHTML = `
+        <span class="table-card-label">Table</span>
+        <span class="table-card-num">${escapeHtml(t)}</span>
+        <span class="table-card-status">${escapeHtml(status)}</span>
+        <span class="table-card-meta">${escapeHtml(meta)}</span>`;
+      card.addEventListener('click', () => openTable(t));
+      cell.appendChild(card);
+
+      if (order) {
+        // Manual fallback in case the payment never reaches this device.
+        const clear = document.createElement('button');
+        clear.type = 'button';
+        clear.className = 'table-clear';
+        clear.textContent = 'Clear table';
+        clear.addEventListener('click', () => {
+          const label = hasBill ? 'Bill #' + formatBillNumber(order.billNo) : 'its order';
+          if (!confirm('Clear Table ' + t + ' and ' + label + '? Do this only after the customer has paid at the counter.')) return;
+          freeTable(order.id);
+          showToast('Table ' + t + ' is free');
+        });
+        cell.appendChild(clear);
+      }
+      tablesGrid.appendChild(cell);
+    });
+    tablesSummary.innerHTML = busy
+      ? `<strong>${busy}</strong> of ${TABLES.length} tables busy. A table frees itself once the counter takes Cash or GPay.`
+      : 'All tables are free. Tap a table to take its order.';
+  }
+
+  function updateTableBadge() {
+    tableBadge.textContent = currentTable ? '← Table ' + currentTable : '← Tables';
+  }
+
+  function showTables() {
+    if (currentTable !== null && cart.length) drafts[currentTable] = cart;
+    currentTable = null;
+    cart = [];
+    closeSheet(itemSheet);
+    closeSheet(cartSheet);
+    confirmScreen.classList.add('hidden');
+    confirmOrderId = null;
+    tablesScreen.classList.remove('hidden');
+    document.documentElement.classList.add('tables-open');
+    updateTableBadge();
+    updateCartBar();
+    renderTables();
+    tablesScreen.scrollTop = 0;
+  }
+
+  function openTable(t) {
+    currentTable = t;
+    cart = drafts[t] || [];
+    delete drafts[t];
+    tablesScreen.classList.add('hidden');
+    document.documentElement.classList.remove('tables-open');
+    updateTableBadge();
+    updateCartBar();
+    buildMenu();
+    window.scrollTo(0, 0);
+  }
+
+  // Ends a table's order (paid at the counter, or cleared by hand) so the table is free again.
+  function freeTable(orderId) {
+    detachBillListeners(orderId);
+    detachPaymentListener(orderId);
+    const order = pendingOrders.find(o => o.id === orderId);
+    pendingOrders = pendingOrders.filter(o => o.id !== orderId);
+    if (confirmOrderId === orderId) showTables();
     persistPendingOrders();
+    if (order && order.table === currentTable) updateCartBar();
+  }
+
+  // The billing app writes paid / payMethod to orderStatus/{id} when Cash or GPay is chosen.
+  function watchForPayment(orderId) {
+    if (!orderId || paymentListeners[orderId]) return;
+    const ref = database.ref('orderStatus/' + orderId);
+    const listener = snapshot => {
+      const val = snapshot.val();
+      if (!val || (val.paid !== true && val.status !== 'paid')) return;
+      const order = pendingOrders.find(o => o.id === orderId);
+      if (!order) { detachPaymentListener(orderId); return; }
+      const how = val.payMethod === 'gpay' ? 'GPay' : val.payMethod === 'cash' ? 'Cash' : '';
+      freeTable(orderId);
+      showToast('Table ' + order.table + ' paid' + (how ? ' by ' + how : '') + ' · now free');
+    };
+    paymentListeners[orderId] = { ref, listener };
+    ref.on('value', listener, err => console.warn('[payment]', orderId, err && err.code));
+  }
+
+  function detachPaymentListener(orderId) {
+    const entry = paymentListeners[orderId];
+    if (!entry) return;
+    entry.ref.off('value', entry.listener);
+    delete paymentListeners[orderId];
   }
 
   function updateSingleConfirmationScreen(orderId) {
@@ -2107,10 +2196,8 @@
     pendingOrderListeners[orderId] = state;
 
     const refreshUi = () => {
-      persistPendingOrders(); // also re-renders the pending orders panel
-      if (isCurrentConfirmation || activeOrderId === orderId) {
-        updateSingleConfirmationScreen(orderId);
-      }
+      persistPendingOrders(); // also re-renders the tables screen
+      if (confirmOrderId === orderId) updateSingleConfirmationScreen(orderId);
     };
 
     const paths = ['orderStatus/' + orderId, 'orders/' + orderId];
@@ -2159,17 +2246,13 @@
   }
 
   function attachPendingOrderListeners() {
-    pendingOrders
-      .filter(order => order.billNo === null || typeof order.billNo === 'undefined')
-      .forEach(order => watchForBillNumber(order.id, false));
+    pendingOrders.forEach(order => {
+      if (order.billNo === null || typeof order.billNo === 'undefined') watchForBillNumber(order.id, false);
+      watchForPayment(order.id);
+    });
   }
 
   pendingOrders = loadPendingOrders();
-  try {
-    const savedActive = sessionStorage.getItem(ACTIVE_ORDER_STORAGE_KEY);
-    if (savedActive && pendingOrders.some(o => o.id === savedActive)) activeOrderId = savedActive;
-  } catch (err) { /* storage unavailable */ }
-  renderPendingOrdersPanel();
   authReady.then(ensureSignedIn).then(attachPendingOrderListeners)
     .catch(err => console.warn('Anonymous sign-in failed:', err && err.code));
 
@@ -3140,6 +3223,7 @@
   }
 
   document.getElementById('confirmOrder').addEventListener('click', async () => {
+    const table = currentTable;
     if (!cart.length || !table) return;
     const gone = cart.filter(l => outOfStock[l.billingId != null ? l.billingId : STOCK_ID[l.itemId]]);
     if (gone.length) {
@@ -3153,7 +3237,7 @@
     const btn = document.getElementById('confirmOrder');
     btn.disabled = true;
     btn.dataset.busy = '1';
-    const isAddingToExistingOrder = Boolean(activeOrderId);
+    const isAddingToExistingOrder = Boolean(orderForTable(table));
     btn.textContent = 'Checking location…';
 
     // Orders can only be placed from inside the shop.
@@ -3166,15 +3250,15 @@
     try {
       const user = await ensureSignedIn();
       const itemsSnapshot = JSON.parse(JSON.stringify(cart.map(({ itemId, billingId, ...l }) => l)));
-      let orderId = activeOrderId;
+      const existing = orderForTable(table);
+      let orderId = existing ? existing.id : null;
 
       const timeoutPromise = new Promise((_, reject) => {
         setTimeout(() => reject(new Error('Order timed out. Please try again.')), 15000);
       });
 
       if (orderId) {
-        const order = pendingOrders.find(entry => entry.id === orderId);
-        if (!order) throw new Error('The previous order is no longer available.');
+        const order = existing;
         const amendmentRef = database.ref('orderAmendments/' + orderId).push();
         await Promise.race([
           amendmentRef.set({
@@ -3213,18 +3297,20 @@
         persistPendingOrders();
       }
 
-      setActiveOrderId(orderId);
+      confirmOrderId = orderId;
       watchForBillNumber(orderId, true);
+      watchForPayment(orderId);
 
       closeSheet(cartSheet);
       cart = [];
+      delete drafts[table];
       updateCartBar();
-      renderConfirmItems();
 
       const currentOrder = pendingOrders.find(entry => entry.id === orderId);
+      renderConfirmItems(currentOrder);
       confirmBody.innerHTML = currentOrder && currentOrder.billNo !== null
-        ? `Table <strong>${escapeHtml(table)}</strong> — your additions are being applied to bill #${escapeHtml(formatBillNumber(currentOrder.billNo))}.`
-        : `Table <strong>${escapeHtml(table)}</strong> — your order is with the kitchen.<br>You can close this tab now.`;
+        ? `Table <strong>${escapeHtml(table)}</strong> — new items added to bill #${escapeHtml(formatBillNumber(currentOrder.billNo))}.`
+        : `Table <strong>${escapeHtml(table)}</strong> — order sent to the counter.`;
       confirmBillStatus.textContent = 'Waiting for confirmation from the counter...';
       confirmLoading.classList.remove('hidden');
       confirmEmoji.classList.add('hidden');
@@ -3235,8 +3321,8 @@
     } catch (err) {
       console.error('Order submission failed:', err);
       const message = isAddingToExistingOrder
-        ? 'Could not update your existing bill. Please check your WiFi and try again.'
-        : 'Could not place your order. Please check your WiFi and try again.';
+        ? 'Could not add to Table ' + table + "'s bill. Please check the internet and try again."
+        : 'Could not send the order for Table ' + table + '. Please check the internet and try again.';
       const details = err && (err.code || err.message);
       alert(details ? `${message}\n\nError details: ${details}` : message);
       resetConfirmOrderButton();
@@ -3245,15 +3331,21 @@
 
   orderMore.addEventListener('click', () => {
     resetConfirmOrderButton();
-    confirmLoading.classList.remove('hidden');
-    confirmEmoji.classList.add('hidden');
-    confirmTitle.textContent = 'Order placed!';
-    confirmBillStatus.textContent = 'Waiting for confirmation from the counter...';
     confirmScreen.classList.add('hidden');
+    confirmOrderId = null;
     updateCartBar(); // keeps the earlier order visible in the cart as "Ordered"
     buildMenu();
     window.scrollTo(0, 0);
   });
+
+  document.getElementById('backToTables').addEventListener('click', showTables);
+
+  tableBadge.addEventListener('click', () => {
+    if (currentTable !== null) showTables();
+  });
+
+  // Keeps the "x min ago" labels on the tables screen current.
+  setInterval(() => { if (currentTable === null) renderTables(); }, 30000);
 
   /* Shared menu from the billing page admin panel (Firebase menu/items). Built-in items keep their
      QR-site photo and category; new items use the uploaded photo. Hidden items are left out. */
@@ -3340,7 +3432,7 @@
   }
 
   const GATE_MESSAGES = {
-    far: ['Please order from the stall', 'This menu works only inside Best Fruits Stall. Scan the QR code on your table to order.'],
+    far: ['Not at the stall', 'Orders can only be sent from inside Best Fruits Stall.'],
     rough: ['Location is not clear', 'Turn on GPS / precise location on your phone, then try again.'],
     denied: ['Location access needed', 'To make sure orders come from inside the stall, please allow location access for this site in your browser settings, then try again.'],
     unsupported: ['Browser not supported', 'Your browser cannot share location. Please open this page in Chrome or Safari, or order at the counter.'],
@@ -3353,7 +3445,7 @@
     shopGateSpinner.classList.toggle('hidden', !checking);
     shopGateRetry.classList.toggle('hidden', checking);
     const [title, body] = checking
-      ? ['Checking your location…', 'This menu works only inside Best Fruits Stall. Please allow location access when asked.']
+      ? ['Checking your location…', 'Orders can only be sent from inside Best Fruits Stall. Please allow location access when asked.']
       : GATE_MESSAGES[reason] || GATE_MESSAGES.unavailable;
     shopGateTitle.textContent = title;
     shopGateBody.textContent = body;
@@ -3423,8 +3515,8 @@
     runGateCheck(60 * 1000);
   }
 
-  updateCartBar();
   buildMenu();
+  showTables();
   initGridScanBackground();
   checkShopOnLoad();
 })();
