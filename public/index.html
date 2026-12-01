@@ -962,6 +962,11 @@
   .pill.sugar.selected { border-color: var(--color-sugar); background: rgba(245, 193, 93, 0.15); color: #FFD77D; }
 
   /* Ice/sugar preference: four combinations, each with the code the counter uses. */
+  .item-type-tag {
+    display: inline-block; margin-left: 6px; padding: 1px 7px; border-radius: 999px;
+    font-size: 11px; font-weight: 700; vertical-align: middle;
+    background: var(--color-juice); color: #fff;
+  }
   .pref-pills { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
   .pill.pref {
     border-radius: 14px;
@@ -1980,6 +1985,21 @@
   let selections = { pref: null }; // { code, label } once the waiter picks ice/sugar
   let currentOrderType = null; // 'dine-in' | 'takeaway' for the cart being taken now
   const ORDER_TYPE_LABELS = { 'dine-in': 'Dine-in', takeaway: 'Takeaway' };
+  // The billing app and Firebase rules use these names for each item.
+  const BILL_ORDER_TYPES = { 'dine-in': 'Dine In', takeaway: 'Take Away' };
+  const BILL_TO_ORDER_TYPE = { 'Dine In': 'dine-in', 'Take Away': 'takeaway' };
+  function itemTypeKey(line, fallback) {
+    return (line && (BILL_TO_ORDER_TYPE[line.orderType] || (ORDER_TYPE_LABELS[line.orderType] && line.orderType))) || fallback || null;
+  }
+  // Order type of a table: one type, or "Dine-in + Takeaway" when its items mix both.
+  function orderTypeSummary(order) {
+    const keys = [...new Set((order.items || []).map(l => itemTypeKey(l, order.orderType)).filter(Boolean))];
+    if (!keys.length) return '';
+    return keys.length === 1 ? ORDER_TYPE_LABELS[keys[0]] : 'Dine-in + Takeaway';
+  }
+  function itemTypeTag(line) {
+    return line && line.orderType === 'Take Away' ? ' <span class="item-type-tag">Takeaway</span>' : '';
+  }
   let qty = 1;
   let note = '';
   let isJuiceCategory = false;
@@ -2026,7 +2046,10 @@
     if (!Array.isArray(items)) return [];
     return items
       .filter(l => l && typeof l.name === 'string' && Number.isFinite(Number(l.price)))
-      .map(l => ({ name: l.name, price: Number(l.price), qty: Math.max(1, parseInt(l.qty, 10) || 1) }));
+      .map(l => ({
+        name: l.name, price: Number(l.price), qty: Math.max(1, parseInt(l.qty, 10) || 1),
+        ...(BILL_TO_ORDER_TYPE[l.orderType] ? { orderType: l.orderType } : {})
+      }));
   }
 
   function orderForTable(t) {
@@ -2052,7 +2075,7 @@
     box.innerHTML = `
       <div class="confirm-items-title">Table ${escapeHtml(order.table)} order</div>
       <div class="confirm-items-list">
-        ${items.map(l => `<div class="confirm-item-row"><span>${l.qty} × ${escapeHtml(l.name)}</span><span>${formatPrice(l.price * l.qty)}</span></div>`).join('')}
+        ${items.map(l => `<div class="confirm-item-row"><span>${l.qty} × ${escapeHtml(l.name)}${itemTypeTag(l)}</span><span>${formatPrice(l.price * l.qty)}</span></div>`).join('')}
       </div>
       <div class="confirm-items-total"><span>Total</span><span>${formatPrice(total)}</span></div>`;
   }
@@ -2075,7 +2098,8 @@
         placedAt: Number(order.placedAt) || Date.now(),
         billNo: extractBillNumber({ billNo: order.billNo }),
         billDate: typeof order.billDate === 'string' ? order.billDate : null,
-        items: sanitizeItems(order.items),
+        items: sanitizeItems(order.items).map(l => l.orderType || !BILL_ORDER_TYPES[order.orderType]
+          ? l : { ...l, orderType: BILL_ORDER_TYPES[order.orderType] }),
         orderType: ORDER_TYPE_LABELS[order.orderType] ? order.orderType : null,
         ...(order.billError === true ? { billError: true } : {})
       }));
@@ -2121,7 +2145,8 @@
           state = 'waiting';
           status = order.billError ? 'Ask the counter' : 'Waiting for bill';
         }
-        if (order.orderType) meta += ' · ' + ORDER_TYPE_LABELS[order.orderType];
+        const typeText = orderTypeSummary(order);
+        if (typeText) meta += ' · ' + typeText;
         if (draft.length) meta += ' · ' + itemCount(draft) + ' not sent';
       } else if (draft.length) {
         state = 'draft';
@@ -3245,7 +3270,7 @@
         container.insertAdjacentHTML('beforeend', `
           <div class="cart-line ordered">
             <div class="cart-line-info">
-              <div class="cart-line-name">${escapeHtml(line.name)}</div>
+              <div class="cart-line-name">${escapeHtml(line.name)}${itemTypeTag(line)}</div>
               <div class="cart-line-meta">${line.qty} × ${formatPrice(line.price)}</div>
             </div>
             <div class="cart-line-right">
@@ -3357,7 +3382,17 @@
 
     try {
       const user = await ensureSignedIn();
-      const itemsSnapshot = JSON.parse(JSON.stringify(cart.map(({ itemId, billingId, ...l }) => l)));
+      // Each item carries its own Dine In / Take Away, so a takeaway round
+      // does not turn the earlier dine-in items into takeaway.
+      const billType = BILL_ORDER_TYPES[orderType];
+      const itemsSnapshot = JSON.parse(JSON.stringify(cart.map(({ itemId, billingId, ...l }) => ({ ...l, orderType: billType }))));
+      const withoutTypes = data => {
+        // Older Firebase rules may not allow the order type yet: send without it.
+        const copy = { ...data, items: data.items.map(({ orderType: _t, ...l }) => l) };
+        delete copy.orderType;
+        return copy;
+      };
+      const isPermissionError = err => /permission/i.test(String((err && (err.code || err.message)) || ''));
       const existing = orderForTable(table);
       let orderId = existing ? existing.id : null;
 
@@ -3371,7 +3406,7 @@
         const amendment = {
           uid: user.uid,
           items: itemsSnapshot,
-          orderType: orderType,
+          orderType: billType,
           createdAt: firebase.database.ServerValue.TIMESTAMP,
           ...(order.billNo !== null && typeof order.billNo !== 'undefined'
             ? { billNo: order.billNo, billDate: order.billDate }
@@ -3380,29 +3415,29 @@
         try {
           await Promise.race([amendmentRef.set(amendment), timeoutPromise]);
         } catch (err) {
-          // Older Firebase rules do not allow orderType on added items yet.
-          // Send the items without it so the customer can still order.
-          if (!/permission/i.test(String((err && (err.code || err.message)) || ''))) throw err;
-          delete amendment.orderType;
-          await Promise.race([amendmentRef.set(amendment), timeoutPromise]);
+          if (!isPermissionError(err)) throw err;
+          await Promise.race([amendmentRef.set(withoutTypes(amendment)), timeoutPromise]);
         }
+        // Only the new items get this round's type; the table keeps its first type.
         order.items = (order.items || []).concat(sanitizeItems(itemsSnapshot));
-        order.orderType = orderType;
         persistPendingOrders();
       } else {
         const orderRef = database.ref('orders').push();
         orderId = orderRef.key;
-        await Promise.race([
-          orderRef.set({
-            table: table,
-            items: itemsSnapshot,
-            orderType: orderType,
-            status: 'pending',
-            uid: user.uid,
-            timestamp: firebase.database.ServerValue.TIMESTAMP
-          }),
-          timeoutPromise
-        ]);
+        const newOrder = {
+          table: table,
+          items: itemsSnapshot,
+          orderType: billType,
+          status: 'pending',
+          uid: user.uid,
+          timestamp: firebase.database.ServerValue.TIMESTAMP
+        };
+        try {
+          await Promise.race([orderRef.set(newOrder), timeoutPromise]);
+        } catch (err) {
+          if (!isPermissionError(err)) throw err;
+          await Promise.race([orderRef.set(withoutTypes(newOrder)), timeoutPromise]);
+        }
 
         pendingOrders.push({
           id: orderId,
