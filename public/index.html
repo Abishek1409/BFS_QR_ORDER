@@ -961,6 +961,68 @@
   .pill.ice.selected { border-color: var(--color-ice); background: rgba(0, 190, 255, 0.15); color: #7DDBFF; }
   .pill.sugar.selected { border-color: var(--color-sugar); background: rgba(245, 193, 93, 0.15); color: #FFD77D; }
 
+  /* Ice/sugar preference: four combinations, each with the code the counter uses. */
+  .pref-pills { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .pill.pref {
+    border-radius: 14px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+    padding: 10px 8px;
+    min-height: 64px;
+    justify-content: center;
+  }
+  .pref-code { font-size: 20px; font-weight: 800; line-height: 1.1; }
+  .pref-desc { font-size: 12px; font-weight: 600; color: var(--color-text-secondary); }
+  .pill.pref.selected .pref-desc { color: inherit; }
+
+  /* Dine-in / takeaway question, asked every time a table is opened or more items are added. */
+  .type-gate {
+    position: fixed;
+    inset: 0;
+    z-index: 300; /* above the tables and confirm screens; below the shop gate */
+    background: rgba(0, 0, 0, 0.72);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+  }
+  .type-card {
+    width: 100%;
+    max-width: 380px;
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: 20px;
+    padding: 22px 18px 16px;
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .type-title { font-size: 22px; font-weight: 800; }
+  .type-body { font-size: 15px; color: var(--color-text-secondary); margin-top: -8px; }
+  .type-options { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .type-option {
+    font: inherit;
+    font-size: 16px;
+    font-weight: 800;
+    color: var(--color-text);
+    background: var(--color-bg);
+    border: 1.5px solid var(--color-border);
+    border-radius: 16px;
+    padding: 18px 8px;
+    min-height: 92px;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+  }
+  .type-option:hover, .type-option:focus-visible { border-color: var(--color-primary); outline: none; }
+  .type-option:active { transform: scale(0.97); }
+  .type-option-icon { font-size: 28px; line-height: 1; }
+
   /* Quantity stepper */
   .qty-stepper {
     display: flex;
@@ -1598,20 +1660,14 @@
       <!-- Step 1: Preferences / Juice Options -->
       <div class="step-pane" id="stepPaneOptions">
         <div id="juiceOptions">
-          <div class="option-group" id="iceGroup">
-            <div class="option-label">❄️ Ice Preference</div>
-            <div class="option-pills">
-              <button class="pill ice" data-type="ice" data-value="With Ice">With Ice</button>
-              <button class="pill ice" data-type="ice" data-value="Without Ice">Without Ice</button>
-            </div>
-          </div>
-
-          <div class="option-group" id="sugarGroup">
-            <div class="option-label">🍯 Sugar Level</div>
-            <div class="option-pills">
-              <button class="pill sugar" data-type="sugar" data-value="Normal">Normal</button>
-              <button class="pill sugar" data-type="sugar" data-value="Less Sugar">Less Sugar</button>
-              <button class="pill sugar" data-type="sugar" data-value="No Sugar">No Sugar</button>
+          <!-- Preference codes used at the counter: Normal = no code, I, II, III. -->
+          <div class="option-group" id="prefGroup">
+            <div class="option-label">❄️ Ice &amp; 🍯 Sugar</div>
+            <div class="pref-pills">
+              <button class="pill pref" type="button" data-code="" data-label="With ice, with sugar"><span class="pref-code">Normal</span><span class="pref-desc">With ice · With sugar</span></button>
+              <button class="pill pref" type="button" data-code="I" data-label="Without ice, with sugar"><span class="pref-code">I</span><span class="pref-desc">Without ice · With sugar</span></button>
+              <button class="pill pref" type="button" data-code="II" data-label="With ice, without sugar"><span class="pref-code">II</span><span class="pref-desc">With ice · Without sugar</span></button>
+              <button class="pill pref" type="button" data-code="III" data-label="Without ice, without sugar"><span class="pref-code">III</span><span class="pref-desc">Without ice · Without sugar</span></button>
             </div>
           </div>
         </div>
@@ -1630,7 +1686,7 @@
 
         <div class="option-group">
           <div class="option-label">Special Note (optional)</div>
-          <input type="text" class="note-input" id="noteInput" placeholder="e.g., extra pulp, less ice, takeaway">
+          <input type="text" class="note-input" id="noteInput" placeholder="e.g., extra pulp">
         </div>
       </div>
 
@@ -1686,6 +1742,18 @@
 </div>
 
 <!-- Shop-only gate (see SHOP_LOCATION in the script) -->
+<div class="type-gate hidden" id="orderTypeGate" role="dialog" aria-modal="true" aria-labelledby="orderTypeTitle">
+  <div class="type-card">
+    <div class="type-title" id="orderTypeTitle">Table</div>
+    <div class="type-body" id="orderTypeBody">Dine-in or takeaway?</div>
+    <div class="type-options">
+      <button class="type-option" type="button" data-order-type="dine-in"><span class="type-option-icon" aria-hidden="true">🍽️</span>Dine-in</button>
+      <button class="type-option" type="button" data-order-type="takeaway"><span class="type-option-icon" aria-hidden="true">🛍️</span>Takeaway</button>
+    </div>
+    <button class="btn btn-secondary" id="orderTypeCancel" type="button">Cancel</button>
+  </div>
+</div>
+
 <div class="shop-gate hidden" id="shopGate" role="alertdialog" aria-live="polite">
   <div class="confirm-loading" id="shopGateSpinner" aria-hidden="true"></div>
   <div class="shop-gate-title" id="shopGateTitle">Checking your location…</div>
@@ -1909,7 +1977,9 @@
   };
   let cart = [];
   let currentItem = null;
-  let selections = { ice: '', sugar: '' };
+  let selections = { pref: null }; // { code, label } once the waiter picks ice/sugar
+  let currentOrderType = null; // 'dine-in' | 'takeaway' for the cart being taken now
+  const ORDER_TYPE_LABELS = { 'dine-in': 'Dine-in', takeaway: 'Takeaway' };
   let qty = 1;
   let note = '';
   let isJuiceCategory = false;
@@ -2006,6 +2076,7 @@
         billNo: extractBillNumber({ billNo: order.billNo }),
         billDate: typeof order.billDate === 'string' ? order.billDate : null,
         items: sanitizeItems(order.items),
+        orderType: ORDER_TYPE_LABELS[order.orderType] ? order.orderType : null,
         ...(order.billError === true ? { billError: true } : {})
       }));
     } catch (err) {
@@ -2050,6 +2121,7 @@
           state = 'waiting';
           status = order.billError ? 'Ask the counter' : 'Waiting for bill';
         }
+        if (order.orderType) meta += ' · ' + ORDER_TYPE_LABELS[order.orderType];
         if (draft.length) meta += ' · ' + itemCount(draft) + ' not sent';
       } else if (draft.length) {
         state = 'draft';
@@ -2069,7 +2141,7 @@
         <span class="table-card-num">${escapeHtml(t)}</span>
         <span class="table-card-status">${escapeHtml(status)}</span>
         <span class="table-card-meta">${escapeHtml(meta)}</span>`;
-      card.addEventListener('click', () => openTable(t));
+      card.addEventListener('click', () => askOrderType(t, type => openTable(t, type)));
       cell.appendChild(card);
 
       if (order) {
@@ -2094,12 +2166,48 @@
   }
 
   function updateTableBadge() {
-    tableBadge.textContent = currentTable ? '← Table ' + currentTable : '← Tables';
+    tableBadge.textContent = currentTable
+      ? '← Table ' + currentTable + (currentOrderType ? ' · ' + ORDER_TYPE_LABELS[currentOrderType] : '')
+      : '← Tables';
   }
+
+  // Dine-in or takeaway must be chosen every time a table is opened and every time "Add more items"
+  // is used, so each batch sent to the counter says how it is served.
+  const orderTypeGate = document.getElementById('orderTypeGate');
+  let orderTypeHandlers = null;
+
+  function askOrderType(table, onPick, onCancel) {
+    orderTypeHandlers = { onPick, onCancel };
+    document.getElementById('orderTypeTitle').textContent = 'Table ' + table;
+    document.getElementById('orderTypeBody').textContent = orderForTable(table)
+      ? 'Adding items. Dine-in or takeaway?'
+      : 'Dine-in or takeaway?';
+    orderTypeGate.classList.remove('hidden');
+    orderTypeGate.querySelector('.type-option').focus();
+  }
+
+  function closeOrderTypeGate(type) {
+    const handlers = orderTypeHandlers;
+    orderTypeHandlers = null;
+    orderTypeGate.classList.add('hidden');
+    if (!handlers) return;
+    if (type) handlers.onPick(type);
+    else if (handlers.onCancel) handlers.onCancel();
+  }
+
+  orderTypeGate.querySelectorAll('.type-option').forEach(btn => {
+    btn.addEventListener('click', () => closeOrderTypeGate(btn.dataset.orderType));
+  });
+  document.getElementById('orderTypeCancel').addEventListener('click', () => closeOrderTypeGate(null));
+  orderTypeGate.addEventListener('click', e => { if (e.target === orderTypeGate) closeOrderTypeGate(null); });
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape' && !orderTypeGate.classList.contains('hidden')) closeOrderTypeGate(null);
+  });
 
   function showTables() {
     if (currentTable !== null && cart.length) drafts[currentTable] = cart;
     currentTable = null;
+    currentOrderType = null;
     cart = [];
     closeSheet(itemSheet);
     closeSheet(cartSheet);
@@ -2113,8 +2221,9 @@
     tablesScreen.scrollTop = 0;
   }
 
-  function openTable(t) {
+  function openTable(t, orderType) {
     currentTable = t;
+    currentOrderType = orderType;
     cart = drafts[t] || [];
     delete drafts[t];
     tablesScreen.classList.add('hidden');
@@ -2923,11 +3032,9 @@
     if (activeStepId === 'stepPaneReview') {
       document.getElementById('reviewItemName').textContent = currentItem ? currentItem.name : '';
       const customRow = document.getElementById('reviewCustomizationRow');
-      if (isJuiceCategory && (selections.ice || selections.sugar)) {
-        const opts = [];
-        if (selections.ice) opts.push(selections.ice);
-        if (selections.sugar) opts.push(selections.sugar);
-        document.getElementById('reviewCustomization').textContent = opts.join(' · ');
+      if (isJuiceCategory && selections.pref) {
+        const p = selections.pref;
+        document.getElementById('reviewCustomization').textContent = (p.code || 'Normal') + ' · ' + p.label;
         customRow.style.display = 'flex';
       } else {
         customRow.style.display = 'none';
@@ -2959,7 +3066,7 @@
     isJuiceCategory = isDrinkCategoryName(cat.name);
     qty = 1;
     note = '';
-    selections = { ice: '', sugar: '' };
+    selections = { pref: null };
 
     document.getElementById('itemSheetTitle').textContent = item.name;
     document.getElementById('noteInput').value = '';
@@ -2989,10 +3096,9 @@
 
   document.querySelectorAll('#juiceOptions .pill').forEach(pill => {
     pill.addEventListener('click', () => {
-      const type = pill.dataset.type;
-      document.querySelectorAll(`#juiceOptions .pill[data-type="${type}"]`).forEach(p => p.classList.remove('selected'));
+      document.querySelectorAll('#juiceOptions .pill').forEach(p => p.classList.remove('selected'));
       pill.classList.add('selected');
-      selections[type] = pill.dataset.value;
+      selections.pref = { code: pill.dataset.code, label: pill.dataset.label };
     });
   });
 
@@ -3034,8 +3140,8 @@
 
     const activeStepId = stepperSteps[currentStepIndex].id;
     if (activeStepId === 'stepPaneOptions') {
-      if (isJuiceCategory && (!selections.ice || !selections.sugar)) {
-        alert('Please choose your ice preference and sugar level.');
+      if (isJuiceCategory && !selections.pref) {
+        alert('Please choose ice & sugar: Normal, I, II or III.');
         return;
       }
     }
@@ -3052,13 +3158,9 @@
       let unitPrice = currentItem.price;
       let name = currentItem.name;
 
-      if (isJuiceCategory) {
-        const options = [];
-        if (selections.ice) options.push(selections.ice);
-        if (selections.sugar) options.push(selections.sugar);
-        if (options.length) {
-          name += ' (' + options.join(', ') + ')';
-        }
+      // Normal (with ice, with sugar) has no code; the others go on the bill as (I), (II) or (III).
+      if (isJuiceCategory && selections.pref && selections.pref.code) {
+        name += ' (' + selections.pref.code + ')';
       }
 
       note = document.getElementById('noteInput').value.trim();
@@ -3225,6 +3327,12 @@
   document.getElementById('confirmOrder').addEventListener('click', async () => {
     const table = currentTable;
     if (!cart.length || !table) return;
+    const orderType = currentOrderType;
+    if (!orderType) {
+      // Should not happen (asked when the table opens), but never send without it.
+      askOrderType(table, type => { currentOrderType = type; updateTableBadge(); });
+      return;
+    }
     const gone = cart.filter(l => outOfStock[l.billingId != null ? l.billingId : STOCK_ID[l.itemId]]);
     if (gone.length) {
       for (let i = cart.length - 1; i >= 0; i--) if (outOfStock[cart[i].billingId != null ? cart[i].billingId : STOCK_ID[cart[i].itemId]]) cart.splice(i, 1);
@@ -3264,6 +3372,7 @@
           amendmentRef.set({
             uid: user.uid,
             items: itemsSnapshot,
+            orderType: orderType,
             createdAt: firebase.database.ServerValue.TIMESTAMP,
             ...(order.billNo !== null && typeof order.billNo !== 'undefined'
               ? { billNo: order.billNo, billDate: order.billDate }
@@ -3272,6 +3381,7 @@
           timeoutPromise
         ]);
         order.items = (order.items || []).concat(sanitizeItems(itemsSnapshot));
+        order.orderType = orderType;
         persistPendingOrders();
       } else {
         const orderRef = database.ref('orders').push();
@@ -3280,6 +3390,7 @@
           orderRef.set({
             table: table,
             items: itemsSnapshot,
+            orderType: orderType,
             status: 'pending',
             uid: user.uid,
             timestamp: firebase.database.ServerValue.TIMESTAMP
@@ -3292,7 +3403,8 @@
           table: table,
           placedAt: Date.now(),
           billNo: null,
-          items: sanitizeItems(itemsSnapshot)
+          items: sanitizeItems(itemsSnapshot),
+          orderType: orderType
         });
         persistPendingOrders();
       }
@@ -3308,9 +3420,10 @@
 
       const currentOrder = pendingOrders.find(entry => entry.id === orderId);
       renderConfirmItems(currentOrder);
+      const typeLabel = ` (<strong>${ORDER_TYPE_LABELS[orderType]}</strong>)`;
       confirmBody.innerHTML = currentOrder && currentOrder.billNo !== null
-        ? `Table <strong>${escapeHtml(table)}</strong> — new items added to bill #${escapeHtml(formatBillNumber(currentOrder.billNo))}.`
-        : `Table <strong>${escapeHtml(table)}</strong> — order sent to the counter.`;
+        ? `Table <strong>${escapeHtml(table)}</strong>${typeLabel} — new items added to bill #${escapeHtml(formatBillNumber(currentOrder.billNo))}.`
+        : `Table <strong>${escapeHtml(table)}</strong>${typeLabel} — order sent to the counter.`;
       confirmBillStatus.textContent = 'Waiting for confirmation from the counter...';
       confirmLoading.classList.remove('hidden');
       confirmEmoji.classList.add('hidden');
@@ -3330,12 +3443,18 @@
   });
 
   orderMore.addEventListener('click', () => {
-    resetConfirmOrderButton();
-    confirmScreen.classList.add('hidden');
-    confirmOrderId = null;
-    updateCartBar(); // keeps the earlier order visible in the cart as "Ordered"
-    buildMenu();
-    window.scrollTo(0, 0);
+    if (!currentTable) return;
+    // Ask again: the extra items may be takeaway even if the first round was dine-in (or vice versa).
+    askOrderType(currentTable, type => {
+      currentOrderType = type;
+      updateTableBadge();
+      resetConfirmOrderButton();
+      confirmScreen.classList.add('hidden');
+      confirmOrderId = null;
+      updateCartBar(); // keeps the earlier order visible in the cart as "Ordered"
+      buildMenu();
+      window.scrollTo(0, 0);
+    });
   });
 
   document.getElementById('backToTables').addEventListener('click', showTables);
