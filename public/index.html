@@ -3368,18 +3368,24 @@
       if (orderId) {
         const order = existing;
         const amendmentRef = database.ref('orderAmendments/' + orderId).push();
-        await Promise.race([
-          amendmentRef.set({
-            uid: user.uid,
-            items: itemsSnapshot,
-            orderType: orderType,
-            createdAt: firebase.database.ServerValue.TIMESTAMP,
-            ...(order.billNo !== null && typeof order.billNo !== 'undefined'
-              ? { billNo: order.billNo, billDate: order.billDate }
-              : {})
-          }),
-          timeoutPromise
-        ]);
+        const amendment = {
+          uid: user.uid,
+          items: itemsSnapshot,
+          orderType: orderType,
+          createdAt: firebase.database.ServerValue.TIMESTAMP,
+          ...(order.billNo !== null && typeof order.billNo !== 'undefined'
+            ? { billNo: order.billNo, billDate: order.billDate }
+            : {})
+        };
+        try {
+          await Promise.race([amendmentRef.set(amendment), timeoutPromise]);
+        } catch (err) {
+          // Older Firebase rules do not allow orderType on added items yet.
+          // Send the items without it so the customer can still order.
+          if (!/permission/i.test(String((err && (err.code || err.message)) || ''))) throw err;
+          delete amendment.orderType;
+          await Promise.race([amendmentRef.set(amendment), timeoutPromise]);
+        }
         order.items = (order.items || []).concat(sanitizeItems(itemsSnapshot));
         order.orderType = orderType;
         persistPendingOrders();
