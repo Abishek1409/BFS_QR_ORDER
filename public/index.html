@@ -3675,6 +3675,45 @@
     runGateCheck(60 * 1000);
   }
 
+  // Phones keep this page open all day, so they would keep running an old copy
+  // after a new version is deployed. Check for a new version and reload, but only
+  // when nothing is in progress (empty cart, no sheet or screen open).
+  (function watchForNewVersion() {
+    let baseline = null;
+    let newVersionReady = false;
+    function hashText(text) {
+      let h = 5381;
+      for (let i = 0; i < text.length; i++) h = ((h << 5) + h + text.charCodeAt(i)) | 0;
+      return text.length + ':' + h;
+    }
+    async function fetchVersion() {
+      const res = await fetch(location.pathname + '?v=' + Date.now(), { cache: 'no-store' });
+      if (!res.ok) return null;
+      return hashText(await res.text());
+    }
+    function isIdle() {
+      return !cart.length &&
+        !itemSheet.classList.contains('active') &&
+        !cartSheet.classList.contains('active') &&
+        confirmScreen.classList.contains('hidden') &&
+        !document.getElementById('confirmOrder').dataset.busy;
+    }
+    async function check() {
+      try {
+        if (!newVersionReady) {
+          const version = await fetchVersion();
+          if (!version) return;
+          if (baseline === null) { baseline = version; return; }
+          if (version !== baseline) newVersionReady = true;
+        }
+        if (newVersionReady && isIdle()) location.reload();
+      } catch (err) { /* offline: try again later */ }
+    }
+    check();
+    setInterval(check, 2 * 60 * 1000);
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) check(); });
+  })();
+
   buildMenu();
   showTables();
   initGridScanBackground();
